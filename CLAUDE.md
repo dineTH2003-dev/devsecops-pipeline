@@ -1,0 +1,39 @@
+# Project rules
+
+A demo service (`app/`) protected by a DevSecOps pipeline. The pipeline is the product.
+
+**Done:** service and foundation. **Next:** code and dependency checks in
+`.github/workflows/security.yml`.
+
+## Commands
+
+- `make verify` runs every local check. Run it before every push.
+- `make run PORT=8081` starts the service. `make help` lists all targets.
+
+## Working agreement
+
+- One branch and one pull request per feature, named after the feature. Commit messages
+  are short and say what changed.
+- The owner allows committing, pushing and merging a pull request once its checks pass.
+- Ask before changing GitHub settings or deleting anything on GitHub.
+- Never weaken, skip or make a check optional to get a pass.
+- Never commit a real credential or ask for one in chat.
+- Check official documentation for flags and versions. Report what was not run.
+
+## Security rules
+
+- Pin actions to a full commit SHA with a version comment, and images to a digest.
+  Verify each SHA in the action's official repository.
+- Workflows: `permissions: {}` at the top, least privilege per job, a timeout on every
+  job, `persist-credentials: false`, no `pull_request_target`, no untrusted values in
+  shell scripts, no secrets in scanner jobs.
+- A scanner crash must fail the check. Every gate has a test with a bad and a good input.
+- **Cluster safety:** the owner's kubeconfig contains real clusters. Use only
+  `.local/kubeconfig`, which the Makefile exports. Never run bare `kubectl` or `helm`.
+- No AWS or other cloud resources in this version.
+
+## Decisions
+
+- Node.js 26 LTS; TypeScript 7; `node:test`; no runtime dependencies.
+- Image owner in lowercase: `ghcr.io/dineth2003-dev/`.
+- Gatekeeper and gator stay on the same version (3.24.0).
