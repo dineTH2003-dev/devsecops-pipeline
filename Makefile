@@ -13,7 +13,7 @@ NODE_MAJOR := $(shell cat .nvmrc)
 SCANS := scan-secrets scan-code scan-dependencies scan-workflows scan-dockerfile scan-image check-pins scan-manifests test-image
 GATE_TESTS := $(patsubst tests/gates/%.sh,%,$(wildcard tests/gates/test-*.sh))
 
-.PHONY: help verify run check-node typecheck test build smoke image clean test-gates cluster-tools cluster-up cluster-down cluster-audit cluster-report test-cluster test-audit $(SCANS) $(GATE_TESTS)
+.PHONY: help verify run check-node typecheck test build smoke image clean test-gates cluster-tools cluster-up cluster-down cluster-audit cluster-report test-cluster test-audit test-signatures scan-deployed-image $(SCANS) $(GATE_TESTS)
 
 help: ## Show this help
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
@@ -76,6 +76,9 @@ image: ## Build the image and save it to .local/image.tar
 scan-image: image ## Scan the built image with Trivy
 	scripts/scan-image.sh
 
+scan-deployed-image: ## Scan the published image that k8s/ deploys
+	scripts/scan-deployed-image.sh
+
 test-image: image ## Run the built image under Kubernetes-like limits
 	scripts/test-image.sh
 
@@ -89,9 +92,10 @@ $(GATE_TESTS): check-node
 cluster-tools: ## Download pinned kind, kubectl and helm to .local/bin
 	scripts/install-cluster-tools.sh
 
-cluster-up: image ## Create the kind cluster, enforce the policies and deploy the service
+cluster-up: ## Create the kind cluster, enforce the policies and deploy the service
 	scripts/cluster-up.sh
-	scripts/deploy.sh shipping-quote:local
+	scripts/enforce-signatures.sh
+	scripts/deploy.sh
 	scripts/apply-policies.sh deny
 
 cluster-audit: ## List running workloads that break a policy
@@ -102,6 +106,9 @@ test-cluster: ## Prove that the cluster refuses bad workloads
 
 test-audit: ## Prove that the audit finds workloads older than a policy
 	tests/cluster/test-audit.sh
+
+test-signatures: ## Prove that only our release workflow's images may run
+	tests/cluster/test-signatures.sh
 
 cluster-report: ## Show audit results and a Trivy summary of the cluster
 	scripts/cluster-report.sh

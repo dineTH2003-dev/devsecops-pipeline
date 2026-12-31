@@ -25,7 +25,8 @@ spec:
           type: RuntimeDefault
       containers:
         - name: shipping-quote
-          image: ghcr.io/dineth2003-dev/shipping-quote:0.1.0
+          # The digest that release.yml published. A tag could be moved; this cannot.
+          image: ghcr.io/dineth2003-dev/shipping-quote@sha256:a44c0389f447d0c4372e370a4cc71e8b523e431061daea3b718b02044b73a3e2
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

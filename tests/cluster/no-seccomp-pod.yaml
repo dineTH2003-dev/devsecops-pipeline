@@ -11,7 +11,7 @@ spec:
     runAsUser: 65532
   containers:
     - name: app
-      image: ghcr.io/dineth2003-dev/shipping-quote:0.1.0
+      image: ghcr.io/dineth2003-dev/shipping-quote@sha256:a44c0389f447d0c4372e370a4cc71e8b523e431061daea3b718b02044b73a3e2
       securityContext:
         allowPrivilegeEscalation: false
       resources:

@@ -1,0 +1,25 @@
+# Only images built by this repository's release workflow on main may run in a
+# namespace labelled policy.sigstore.dev/include=true.
+# Change "subject" if the repository, workflow file or branch is renamed.
+apiVersion: policy.sigstore.dev/v1beta1
+kind: ClusterImagePolicy
+metadata:
+  name: built-by-our-release-workflow
+spec:
+  mode: enforce
+  images:
+    - glob: "**"
+  authorities:
+    - name: github-actions
+      keyless:
+        url: https://fulcio.sigstore.dev
+        identities:
+          - issuer: https://token.actions.githubusercontent.com
+            subject: https://github.com/dineTH2003-dev/devsecops-pipeline/.github/workflows/release.yml@refs/heads/main
+      ctlog:
+        url: https://rekor.sigstore.dev
+      # GitHub stores attestations as Sigstore bundles.
+      signatureFormat: bundle
+      attestations:
+        - name: build-provenance
+          predicateType: https://slsa.dev/provenance/v1
