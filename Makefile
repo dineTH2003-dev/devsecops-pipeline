@@ -10,7 +10,7 @@ export KUBECONFIG := $(CURDIR)/.local/kubeconfig
 PORT ?= 8080
 NODE_MAJOR := $(shell cat .nvmrc)
 
-SCANS := scan-secrets scan-code scan-dependencies scan-workflows scan-dockerfile scan-image check-pins scan-manifests test-image
+SCANS := scan-secrets scan-code scan-dependencies scan-workflows scan-dockerfile scan-image check-pins check-exceptions scan-manifests test-image
 GATE_TESTS := $(patsubst tests/gates/%.sh,%,$(wildcard tests/gates/test-*.sh))
 
 .PHONY: help verify run check-node typecheck test build smoke image clean test-gates cluster-tools cluster-up cluster-down cluster-audit cluster-report test-cluster test-audit test-signatures scan-deployed-image $(SCANS) $(GATE_TESTS)
@@ -69,6 +69,9 @@ check-pins: ## Fail if any image is not pinned to a digest
 
 scan-manifests: ## Check Kubernetes manifests against schemas and policies
 	scripts/scan-manifests.sh
+
+check-exceptions: ## Fail if an accepted risk is incomplete or expired
+	scripts/check-exceptions.sh
 
 image: ## Build the image and save it to .local/image.tar
 	scripts/build-image.sh

@@ -17,4 +17,14 @@ accepts "build of the service image" "$SCRIPTS/build-image.sh" "$ROOT/app/Docker
 accepts "the service image" "$SCRIPTS/scan-image.sh" "$WORK/good.tar"
 accepts "build on an outdated base" "$SCRIPTS/build-image.sh" "$GATES/container/outdated.Dockerfile" "$tag:outdated" "$WORK/outdated.tar"
 blocks "image on an outdated base" 1 "CVE-[0-9]+-[0-9]+ +\| +(HIGH|CRITICAL)|CVE-.*(HIGH|CRITICAL)" "$SCRIPTS/scan-image.sh" "$WORK/outdated.tar"
+
+# An accepted risk hides that one vulnerability and nothing else.
+cve=$(sed -n '/^== Gate/,$p' "$WORK/out" | grep -oE 'CVE-[0-9]{4}-[0-9]{4,}' | head -1)
+jq -n --arg id "$cve" --arg expires "$(date -u -d '+7 days' +%F)" \
+  '[{id: $id, reason: "Used by the gate test only.", owner: "gate-test", expires: $expires}]' >"$WORK/risks.json"
+export EXCEPTIONS=$WORK/risks.json
+blocks "other vulnerabilities despite an accepted risk" 1 "CVE-" "$SCRIPTS/scan-image.sh" "$WORK/outdated.tar"
+if sed -n '/^== Gate/,$p' "$WORK/out" | grep -q "$cve"; then fail "accepted risk $cve was still reported by the gate"; fi
+echo "ok    accepted: $cve, listed as an accepted risk"
+unset EXCEPTIONS
 blocks "missing image file" 2 "no such path" "$SCRIPTS/scan-image.sh" "$WORK/none.tar"

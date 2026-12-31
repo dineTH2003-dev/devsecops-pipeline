@@ -14,8 +14,15 @@ else
 fi
 mkdir -p "$ROOT/.local/trivy"
 
+# Fails if an accepted risk is incomplete or has expired.
+# A file per run, because scans may run at the same time.
+mkdir -p "$ROOT/.local/tmp"
+ignore=$(mktemp "$ROOT/.local/tmp/trivyignore.XXXXXX")
+trap 'rm -f "$ignore"' EXIT
+"$ROOT/scripts/check-exceptions.sh" "${EXCEPTIONS:-$ROOT/exceptions/accepted-risks.json}" "$ignore"
+
 trivy_image() {
-  scanner "${source_options[@]}" "${sarif[@]}" --volume "$ROOT/.local/trivy:/cache" "$TRIVY" \
+  scanner "${source_options[@]}" "${sarif[@]}" --volume "$ROOT/.local/trivy:/cache" --volume "$ignore:/ignore.yaml:ro" "$TRIVY" \
     image --cache-dir /cache --quiet --no-progress "$@" "${source_arguments[@]}"
 }
 echo "== All known vulnerabilities (report only)"
@@ -28,5 +35,5 @@ if [ -n "${SARIF_DIR:-}" ]; then
   rm "$SARIF_DIR/image.tmp"
 fi
 echo "== Gate: high and critical with a fix, secrets, end-of-life system"
-trivy_image --scanners vuln,secret --severity HIGH,CRITICAL --ignore-unfixed \
+trivy_image --scanners vuln,secret --severity HIGH,CRITICAL --ignore-unfixed --ignorefile /ignore.yaml \
   --skip-db-update --exit-code 1 --exit-on-eol 1

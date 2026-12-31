@@ -9,6 +9,8 @@ on:
       - scripts/scan-image.sh
       - scripts/lib.sh
       - tools.env
+      - exceptions/accepted-risks.json
+      - scripts/check-exceptions.sh
       - .github/workflows/release.yml
 
 permissions: {}
