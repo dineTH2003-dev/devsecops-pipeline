@@ -1,0 +1,18 @@
+# The github-actions and docker ecosystems are added together with the first
+# workflow and the Dockerfile. Dependabot reports an error for an
+# ecosystem that has no files.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /app
+    schedule:
+      interval: weekly
+    # Wait before taking new releases: most malicious packages are found in days.
+    # Security updates ignore this delay.
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    ignore:
+      # Type definitions must match the Node.js major version in .nvmrc.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
