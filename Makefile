@@ -10,13 +10,16 @@ export KUBECONFIG := $(CURDIR)/.local/kubeconfig
 PORT ?= 8080
 NODE_MAJOR := $(shell cat .nvmrc)
 
-.PHONY: help verify run check-node typecheck test build smoke audit clean
+SCANS := scan-secrets scan-code scan-dependencies scan-workflows
+GATE_TESTS := $(patsubst tests/gates/%.sh,%,$(wildcard tests/gates/test-*.sh))
+
+.PHONY: help verify run check-node typecheck test build smoke clean test-gates $(SCANS) $(GATE_TESTS)
 
 help: ## Show this help
-	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
+	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
 
 verify: ## Run every check, in parallel
-	@$(MAKE) --no-print-directory -j4 --output-sync=target typecheck test smoke audit
+	@$(MAKE) --no-print-directory -j4 --output-sync=target typecheck test smoke $(SCANS)
 	@echo "verify: all checks passed"
 
 run: build ## Build and start the service (PORT=8080)
@@ -46,8 +49,24 @@ build: app/node_modules/.installed ## Compile to app/dist
 smoke: build ## Start the compiled service and check it
 	cd app && npm run -s smoke
 
-audit: app/node_modules/.installed ## Fail on high or critical advisories
-	cd app && npm audit --audit-level=high
+scan-secrets: ## Search the full Git history for credentials
+	scripts/scan-secrets.sh
+
+scan-code: ## Run Semgrep
+	scripts/scan-code.sh
+
+scan-dependencies: check-node ## Fail on high or critical npm advisories
+	scripts/scan-dependencies.sh
+
+scan-workflows: ## Check GitHub Actions files with zizmor
+	scripts/scan-workflows.sh
+
+test-gates: ## Prove that every gate blocks a bad input
+	@$(MAKE) --no-print-directory -j4 --output-sync=target $(GATE_TESTS)
+	@echo "test-gates: every gate works"
+
+$(GATE_TESTS): check-node
+	@tests/gates/$@.sh
 
 clean: ## Remove installed packages and build output
 	rm -rf app/node_modules app/dist
