@@ -10,7 +10,7 @@ export KUBECONFIG := $(CURDIR)/.local/kubeconfig
 PORT ?= 8080
 NODE_MAJOR := $(shell cat .nvmrc)
 
-SCANS := scan-secrets scan-code scan-dependencies scan-workflows scan-dockerfile scan-image check-pins scan-manifests
+SCANS := scan-secrets scan-code scan-dependencies scan-workflows scan-dockerfile scan-image check-pins scan-manifests test-image
 GATE_TESTS := $(patsubst tests/gates/%.sh,%,$(wildcard tests/gates/test-*.sh))
 
 .PHONY: help verify run check-node typecheck test build smoke image clean test-gates cluster-tools cluster-up cluster-down cluster-audit cluster-report test-cluster test-audit $(SCANS) $(GATE_TESTS)
@@ -75,6 +75,9 @@ image: ## Build the image and save it to .local/image.tar
 
 scan-image: image ## Scan the built image with Trivy
 	scripts/scan-image.sh
+
+test-image: image ## Run the built image under Kubernetes-like limits
+	scripts/test-image.sh
 
 test-gates: ## Prove that every gate blocks a bad input
 	@$(MAKE) --no-print-directory -j4 --output-sync=target $(GATE_TESTS)
