@@ -8,8 +8,8 @@ KUBERNETES_VERSION=${KUBECTL_VERSION#v}
 target=$(existing "${1:-$ROOT/k8s}")
 only=${2:-all}
 # A single file must keep its name: gator reads only paths ending in .yaml.
-mount=/manifests
-[ -d "$target" ] || mount=/manifests/$(basename "$target")
+# The folder keeps its name too, so that reports show paths such as k8s/service.yaml.
+mount=/manifests/$(basename "$target")
 [ -n "$(find "$target" -name '*.yaml' -print -quit)" ] || die "no .yaml files in $target"
 mkdir -p "$ROOT/.local/trivy-config"
 
@@ -20,9 +20,15 @@ schema() {
 }
 config() {
   echo "== trivy config: known misconfigurations"
+  if [ -n "${SARIF_DIR:-}" ]; then
+    trivy_config --exit-code 0 --format sarif --output /sarif/trivy-config.sarif
+  fi
+  trivy_config --severity MEDIUM,HIGH,CRITICAL --exit-code 1
+}
+trivy_config() {
   scanner --volume "$target:$mount:ro" --volume "$ROOT/.local/trivy-config:/cache" \
-    --volume "$ROOT/policies/trivy:/data:ro" "$TRIVY" \
-    config --cache-dir /cache --config-data /data --quiet --severity MEDIUM,HIGH,CRITICAL --exit-code 1 /manifests
+    --volume "$ROOT/policies/trivy:/data:ro" "${sarif[@]}" "$TRIVY" \
+    config --cache-dir /cache --config-data /data --quiet "$@" /manifests
 }
 policy() {
   echo "== gator: the policies that the cluster enforces"
