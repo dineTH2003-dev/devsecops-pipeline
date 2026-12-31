@@ -22,8 +22,19 @@ The owner applies these. "Now" is the state read from the GitHub API on 31 Decem
 - [ ] Fork workflow approval required for all external contributors
 - [ ] Passkey or hardware key on the owner account
 
-## Later
+## Protect main
 
-- [ ] A ruleset on `main` that requires a pull request and every security job,
-      and blocks force pushes and deletion. There are no rulesets today.
-- [ ] GHCR package visibility.
+`.github/rulesets/main.json` requires a pull request and all nine checks, and blocks
+force pushes and deletion. It has no bypass, not even for the owner. It asks for no
+approving review, because GitHub does not let a sole maintainer approve their own
+pull request. Raise `required_approving_review_count` when a second person joins.
+
+```sh
+gh api --method POST repos/dineTH2003-dev/devsecops-pipeline/rulesets --input .github/rulesets/main.json
+```
+
+- [ ] Ruleset applied
+
+## Already done
+
+- The GHCR package is public, so a cluster can pull it without credentials.

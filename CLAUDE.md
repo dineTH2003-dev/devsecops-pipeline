@@ -2,10 +2,9 @@
 
 A demo service (`app/`) protected by a DevSecOps pipeline. The pipeline is the product.
 
-**Done:** service, code, dependency, container, manifest and cluster gates, Security
-tab reports. **Also done:** signed
-release image, signature check in the cluster, nightly scan. **Next:** exceptions
-process, runbook, compliance table and final README.
+**Status:** complete for the local version: pull request, release and cluster gates,
+nightly scan, exceptions, runbook. **Open:** the owner applies the settings in
+`docs/github-settings.md`. **Later:** an AWS version (ECR and EKS).
 
 ## Commands
 

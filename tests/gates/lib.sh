@@ -9,6 +9,8 @@ GATES=$ROOT/tests/gates
 mkdir -p "$ROOT/.local/tmp"
 WORK=$(mktemp -d "$ROOT/.local/tmp/gate-test.XXXXXX")
 trap 'rm -rf "$WORK"' EXIT
+# Clean up when interrupted too: bash skips the EXIT trap for these signals.
+trap 'exit 130' INT TERM
 
 fail() { echo "FAIL  $1"; sed 's/^/      /' "$WORK/out" | tail -40; exit 1; }
 
