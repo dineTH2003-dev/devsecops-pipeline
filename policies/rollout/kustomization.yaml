@@ -1,0 +1,13 @@
+# The same policies in dry-run: violations are recorded but nothing is refused.
+# For introducing policies to a cluster only. CI always tests the "deny" version.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../constraints
+patches:
+  - target:
+      group: constraints.gatekeeper.sh
+    patch: |
+      - op: replace
+        path: /spec/enforcementAction
+        value: dryrun

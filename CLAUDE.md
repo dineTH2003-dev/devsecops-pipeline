@@ -2,8 +2,8 @@
 
 A demo service (`app/`) protected by a DevSecOps pipeline. The pipeline is the product.
 
-**Done:** service, code and dependency gates, container image gates. **Next:**
-Kubernetes manifests and policies.
+**Done:** service, code, dependency, container and manifest gates. **Next:** the
+kind cluster with Gatekeeper.
 
 ## Commands
 

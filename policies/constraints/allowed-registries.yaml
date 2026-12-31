@@ -1,0 +1,14 @@
+# Change this value to move to another registry, such as ECR.
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: K8sAllowedRepos
+metadata:
+  name: only-our-registry
+spec:
+  enforcementAction: deny
+  match:
+    kinds:
+      - apiGroups: [""]
+        kinds: ["Pod"]
+    namespaces: ["demo"]
+  parameters:
+    repos: ["ghcr.io/dineth2003-dev/"]

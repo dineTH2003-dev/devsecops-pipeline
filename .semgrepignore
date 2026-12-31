@@ -7,3 +7,4 @@ dist/
 /tests/gates/semgrep/bad/
 /tests/gates/workflows/bad/
 /tests/gates/container/bad.Dockerfile
+/tests/gates/manifests/bad/
