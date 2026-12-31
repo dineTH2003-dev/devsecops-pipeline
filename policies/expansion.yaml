@@ -1,0 +1,34 @@
+# Checks the Pod template inside each workload, so that a bad Deployment is refused
+# itself instead of being accepted and then failing to start its Pods.
+apiVersion: expansion.gatekeeper.sh/v1beta1
+kind: ExpansionTemplate
+metadata:
+  name: expand-workloads
+spec:
+  applyTo:
+    - groups: ["apps"]
+      kinds: ["Deployment", "StatefulSet", "DaemonSet"]
+      versions: ["v1"]
+    - groups: ["batch"]
+      kinds: ["Job"]
+      versions: ["v1"]
+  templateSource: spec.template
+  generatedGVK:
+    kind: Pod
+    group: ""
+    version: v1
+---
+apiVersion: expansion.gatekeeper.sh/v1beta1
+kind: ExpansionTemplate
+metadata:
+  name: expand-cronjobs
+spec:
+  applyTo:
+    - groups: ["batch"]
+      kinds: ["CronJob"]
+      versions: ["v1"]
+  templateSource: spec.jobTemplate.spec.template
+  generatedGVK:
+    kind: Pod
+    group: ""
+    version: v1

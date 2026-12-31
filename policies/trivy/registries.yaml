@@ -1,0 +1,4 @@
+# Tells Trivy check KSV-0125 which registries we use. The Gatekeeper policy
+# only-our-registry is stricter: it allows only our own account.
+ksv0125:
+  trusted_registries: ["ghcr.io"]
