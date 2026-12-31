@@ -1,0 +1,8 @@
+# Replaces Semgrep's built-in list, which skips every test folder.
+node_modules/
+dist/
+.local/
+.git/
+# Deliberately bad samples. tests/gates/ scans copies of them.
+/tests/gates/semgrep/bad/
+/tests/gates/workflows/bad/
