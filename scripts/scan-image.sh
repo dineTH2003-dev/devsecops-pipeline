@@ -1,14 +1,22 @@
 #!/usr/bin/env bash
-# Scans a saved image. Reports everything, then fails on high and critical
+# Scans an image. Reports everything, then fails on high and critical
 # vulnerabilities that have a fix, on secrets and on an unsupported base system.
-# Usage: scan-image.sh [image.tar]
+# Usage: scan-image.sh [image.tar | registry/image@sha256:...]
 source "$(dirname "$0")/lib.sh"
-target=$(existing "${1:-$ROOT/.local/image.tar}")
+target=${1:-$ROOT/.local/image.tar}
+if [[ $target =~ @sha256:[0-9a-f]{64}$ ]]; then
+  source_options=() # Trivy reads a published image straight from its registry.
+  source_arguments=("$target")
+else
+  target=$(existing "$target")
+  source_options=(--volume "$target:/image.tar:ro")
+  source_arguments=(--input /image.tar)
+fi
 mkdir -p "$ROOT/.local/trivy"
 
 trivy_image() {
-  scanner --volume "$target:/image.tar:ro" "${sarif[@]}" --volume "$ROOT/.local/trivy:/cache" "$TRIVY" \
-    image --input /image.tar --cache-dir /cache --quiet --no-progress "$@"
+  scanner "${source_options[@]}" "${sarif[@]}" --volume "$ROOT/.local/trivy:/cache" "$TRIVY" \
+    image --cache-dir /cache --quiet --no-progress "$@" "${source_arguments[@]}"
 }
 echo "== All known vulnerabilities (report only)"
 trivy_image --scanners vuln --exit-code 0
