@@ -136,6 +136,8 @@ gh attestation verify oci://ghcr.io/dineth2003-dev/shipping-quote@sha256:DIGEST 
   start to fail without a change here.
 - Dependabot updates npm, the Dockerfile and actions. Versions in `tools.env` and
   `cluster/versions.env` are updated by hand.
+- On pull requests, GitHub's own **Trivy** comparison shows as neutral, because the nightly
+  report exists only on `main`. The gate is the **Container image** check.
 - zizmor runs offline, so that its job needs no token. Its online audits are not used.
 - The SBOM lists operating system packages and the service. It does not list the
   libraries compiled into Node.js itself.
