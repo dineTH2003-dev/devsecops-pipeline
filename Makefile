@@ -10,10 +10,10 @@ export KUBECONFIG := $(CURDIR)/.local/kubeconfig
 PORT ?= 8080
 NODE_MAJOR := $(shell cat .nvmrc)
 
-SCANS := scan-secrets scan-code scan-dependencies scan-workflows
+SCANS := scan-secrets scan-code scan-dependencies scan-workflows scan-dockerfile scan-image check-pins
 GATE_TESTS := $(patsubst tests/gates/%.sh,%,$(wildcard tests/gates/test-*.sh))
 
-.PHONY: help verify run check-node typecheck test build smoke clean test-gates $(SCANS) $(GATE_TESTS)
+.PHONY: help verify run check-node typecheck test build smoke image clean test-gates $(SCANS) $(GATE_TESTS)
 
 help: ## Show this help
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
@@ -60,6 +60,18 @@ scan-dependencies: check-node ## Fail on high or critical npm advisories
 
 scan-workflows: ## Check GitHub Actions files with zizmor
 	scripts/scan-workflows.sh
+
+scan-dockerfile: ## Lint the Dockerfile
+	scripts/scan-dockerfile.sh
+
+check-pins: ## Fail if any image is not pinned to a digest
+	scripts/check-pins.sh
+
+image: ## Build the image and save it to .local/image.tar
+	scripts/build-image.sh
+
+scan-image: image ## Scan the built image with Trivy
+	scripts/scan-image.sh
 
 test-gates: ## Prove that every gate blocks a bad input
 	@$(MAKE) --no-print-directory -j4 --output-sync=target $(GATE_TESTS)

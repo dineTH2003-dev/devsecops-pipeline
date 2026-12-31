@@ -6,3 +6,4 @@ dist/
 # Deliberately bad samples. tests/gates/ scans copies of them.
 /tests/gates/semgrep/bad/
 /tests/gates/workflows/bad/
+/tests/gates/container/bad.Dockerfile
