@@ -5,4 +5,8 @@ source "$(dirname "$0")/cluster-lib.sh"
 kind delete cluster --name "$CLUSTER" --kubeconfig "$KUBECONFIG"
 rm -f "$KUBECONFIG" "$ROOT/.local/audit.txt"
 if docker ps --all --format '{{.Names}}' | grep -q "^$CLUSTER-"; then die "containers were left behind"; fi
+# kind leaves its network behind. Keep it if you have other kind clusters.
+if [ -z "$(kind get clusters 2>/dev/null)" ] && docker network inspect kind >/dev/null 2>&1; then
+  docker network rm kind >/dev/null
+fi
 echo "cluster $CLUSTER is gone"
