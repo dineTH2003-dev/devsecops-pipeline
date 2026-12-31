@@ -1,0 +1,15 @@
+# A process that escapes a root container is root on the node.
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: K8sPSPAllowedUsers
+metadata:
+  name: no-root-containers
+spec:
+  enforcementAction: deny
+  match:
+    kinds:
+      - apiGroups: [""]
+        kinds: ["Pod"]
+    excludedNamespaces: ["kube-system", "gatekeeper-system", "local-path-storage"]
+  parameters:
+    runAsUser:
+      rule: MustRunAsNonRoot
