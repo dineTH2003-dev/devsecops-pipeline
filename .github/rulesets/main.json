@@ -1,0 +1,76 @@
+{
+  "name": "Protect main",
+  "target": "branch",
+  "enforcement": "active",
+  "bypass_actors": [],
+  "conditions": {
+    "ref_name": {
+      "include": [
+        "~DEFAULT_BRANCH"
+      ],
+      "exclude": []
+    }
+  },
+  "rules": [
+    {
+      "type": "deletion"
+    },
+    {
+      "type": "non_fast_forward"
+    },
+    {
+      "type": "pull_request",
+      "parameters": {
+        "required_approving_review_count": 0,
+        "dismiss_stale_reviews_on_push": true,
+        "require_code_owner_review": false,
+        "require_last_push_approval": false,
+        "required_review_thread_resolution": true
+      }
+    },
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "strict_required_status_checks_policy": true,
+        "required_status_checks": [
+          {
+            "context": "App tests",
+            "integration_id": 15368
+          },
+          {
+            "context": "Secrets",
+            "integration_id": 15368
+          },
+          {
+            "context": "Code",
+            "integration_id": 15368
+          },
+          {
+            "context": "Dependencies",
+            "integration_id": 15368
+          },
+          {
+            "context": "Workflow files",
+            "integration_id": 15368
+          },
+          {
+            "context": "Container image",
+            "integration_id": 15368
+          },
+          {
+            "context": "Kubernetes manifests",
+            "integration_id": 15368
+          },
+          {
+            "context": "Cluster admission",
+            "integration_id": 15368
+          },
+          {
+            "context": "Gate tests",
+            "integration_id": 15368
+          }
+        ]
+      }
+    }
+  ]
+}

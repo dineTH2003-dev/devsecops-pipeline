@@ -13,7 +13,7 @@ NODE_MAJOR := $(shell cat .nvmrc)
 SCANS := scan-secrets scan-code scan-dependencies scan-workflows scan-dockerfile scan-image check-pins scan-manifests
 GATE_TESTS := $(patsubst tests/gates/%.sh,%,$(wildcard tests/gates/test-*.sh))
 
-.PHONY: help verify run check-node typecheck test build smoke image clean test-gates cluster-tools cluster-up cluster-down cluster-audit test-cluster $(SCANS) $(GATE_TESTS)
+.PHONY: help verify run check-node typecheck test build smoke image clean test-gates cluster-tools cluster-up cluster-down cluster-audit cluster-report test-cluster test-audit $(SCANS) $(GATE_TESTS)
 
 help: ## Show this help
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
@@ -96,6 +96,12 @@ cluster-audit: ## List running workloads that break a policy
 
 test-cluster: ## Prove that the cluster refuses bad workloads
 	tests/cluster/test-admission.sh
+
+test-audit: ## Prove that the audit finds workloads older than a policy
+	tests/cluster/test-audit.sh
+
+cluster-report: ## Show audit results and a Trivy summary of the cluster
+	scripts/cluster-report.sh
 
 cluster-down: ## Delete the kind cluster
 	scripts/cluster-down.sh

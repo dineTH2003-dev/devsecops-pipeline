@@ -5,6 +5,11 @@ source "$(dirname "$0")/lib.sh"
 target=$(existing "${1:-$ROOT}")
 [ -d "$target/.github/workflows" ] || die "no .github/workflows in $target"
 
+if [ -n "${SARIF_DIR:-}" ]; then
+  scanner --network=none --volume "$target:/src:ro" --workdir /src "$ZIZMOR" \
+    --offline --no-progress --persona=pedantic --no-exit-codes --format=sarif . >"$SARIF_DIR/zizmor.sarif"
+fi
+
 log=$(mktemp)
 trap 'rm -f "$log"' EXIT
 # Offline: the online audits need a token, and scanner jobs must not hold one.

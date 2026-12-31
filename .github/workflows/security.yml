@@ -53,6 +53,15 @@ jobs:
         with:
           persist-credentials: false
       - run: make scan-code
+        env:
+          SARIF_DIR: sarif
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() # keep the report when the check fails
+        with:
+          name: sarif-code
+          path: sarif
+          if-no-files-found: error
+          retention-days: 5
 
   dependencies:
     name: Dependencies
@@ -81,6 +90,15 @@ jobs:
         with:
           persist-credentials: false
       - run: make scan-workflows
+        env:
+          SARIF_DIR: sarif
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() # keep the report when the check fails
+        with:
+          name: sarif-workflows
+          path: sarif
+          if-no-files-found: error
+          retention-days: 5
 
   container:
     name: Container image
@@ -93,6 +111,15 @@ jobs:
         with:
           persist-credentials: false
       - run: make check-pins scan-dockerfile scan-image
+        env:
+          SARIF_DIR: sarif
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() # keep the report when the check fails
+        with:
+          name: sarif-image
+          path: sarif
+          if-no-files-found: error
+          retention-days: 5
 
   manifests:
     name: Kubernetes manifests
@@ -105,6 +132,15 @@ jobs:
         with:
           persist-credentials: false
       - run: make scan-manifests
+        env:
+          SARIF_DIR: sarif
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() # keep the report when the check fails
+        with:
+          name: sarif-manifests
+          path: sarif
+          if-no-files-found: error
+          retention-days: 5
 
   cluster:
     name: Cluster admission
@@ -117,7 +153,7 @@ jobs:
         with:
           persist-credentials: false
       - run: make cluster-up
-      - run: make test-cluster
+      - run: make test-cluster test-audit
       - run: make cluster-down
 
   gate-tests:
@@ -135,3 +171,31 @@ jobs:
           node-version-file: .nvmrc
           package-manager-cache: false
       - run: make test-gates
+
+  # The only job that can write. It runs no scanner and none of our code.
+  report:
+    name: Security tab
+    needs: [code, workflows, container, manifests]
+    # A pull request from a fork gets a read-only token, so it cannot upload.
+    if: ${{ !cancelled() && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      security-events: write # upload the findings
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { artifact: sarif-code, category: semgrep }
+          - { artifact: sarif-workflows, category: zizmor }
+          - { artifact: sarif-image, category: trivy-image }
+          - { artifact: sarif-manifests, category: trivy-config }
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ matrix.artifact }}
+          path: sarif
+      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: sarif
+          category: ${{ matrix.category }}
