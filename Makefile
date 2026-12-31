@@ -13,7 +13,7 @@ NODE_MAJOR := $(shell cat .nvmrc)
 SCANS := scan-secrets scan-code scan-dependencies scan-workflows scan-dockerfile scan-image check-pins scan-manifests
 GATE_TESTS := $(patsubst tests/gates/%.sh,%,$(wildcard tests/gates/test-*.sh))
 
-.PHONY: help verify run check-node typecheck test build smoke image clean test-gates $(SCANS) $(GATE_TESTS)
+.PHONY: help verify run check-node typecheck test build smoke image clean test-gates cluster-tools cluster-up cluster-down cluster-audit test-cluster $(SCANS) $(GATE_TESTS)
 
 help: ## Show this help
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
@@ -82,6 +82,23 @@ test-gates: ## Prove that every gate blocks a bad input
 
 $(GATE_TESTS): check-node
 	@tests/gates/$@.sh
+
+cluster-tools: ## Download pinned kind, kubectl and helm to .local/bin
+	scripts/install-cluster-tools.sh
+
+cluster-up: image ## Create the kind cluster, enforce the policies and deploy the service
+	scripts/cluster-up.sh
+	scripts/deploy.sh shipping-quote:local
+	scripts/apply-policies.sh deny
+
+cluster-audit: ## List running workloads that break a policy
+	scripts/check-audit.sh
+
+test-cluster: ## Prove that the cluster refuses bad workloads
+	tests/cluster/test-admission.sh
+
+cluster-down: ## Delete the kind cluster
+	scripts/cluster-down.sh
 
 clean: ## Remove installed packages and build output
 	rm -rf app/node_modules app/dist
