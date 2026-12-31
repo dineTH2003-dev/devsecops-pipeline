@@ -16,7 +16,7 @@ accepts "audit of a clean cluster" "$ROOT/scripts/check-audit.sh"
 k delete -f "$ROOT/policies/constraints/no-latest-tag.yaml" >/dev/null
 k create namespace "$ns" >/dev/null
 # The image does not need to exist: the Pod object is what the audit reads.
-sed -e "s/namespace: demo/namespace: $ns/" -e 's/bad-no-seccomp/older-than-policy/' -e 's/shipping-quote:0.1.0/shipping-quote:latest/' \
+sed -e "s/namespace: demo/namespace: $ns/" -e 's/bad-no-seccomp/older-than-policy/' -e 's/shipping-quote@.*/shipping-quote:latest/' \
   "$ROOT/tests/cluster/no-seccomp-pod.yaml" >"$WORK/pod.yaml"
 until_ok 30 "the policy to be removed" k apply -f "$WORK/pod.yaml"
 "$ROOT/scripts/apply-policies.sh" deny >/dev/null

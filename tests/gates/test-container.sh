@@ -8,7 +8,7 @@ accepts "every image pinned" "$SCRIPTS/check-pins.sh"
 mkdir -p "$WORK/unpinned/app"
 cp "$GATES/container/bad.Dockerfile" "$WORK/unpinned/app/Dockerfile"
 cp "$ROOT/tools.env" "$WORK/unpinned/"
-cp -r "$ROOT/cluster" "$WORK/unpinned/"
+cp -r "$ROOT/cluster" "$ROOT/k8s" "$WORK/unpinned/"
 blocks "image without a digest" 1 "app/Dockerfile: node:latest" "$SCRIPTS/check-pins.sh" "$WORK/unpinned"
 
 tag=shipping-quote-gate-test

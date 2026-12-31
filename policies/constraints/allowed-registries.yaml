@@ -9,6 +9,6 @@ spec:
     kinds:
       - apiGroups: [""]
         kinds: ["Pod"]
-    namespaces: ["demo"]
+    namespaces: ["demo", "demo-test"] # demo-test exists only while tests run
   parameters:
     repos: ["ghcr.io/dineth2003-dev/"]
