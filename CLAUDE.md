@@ -2,14 +2,15 @@
 
 A demo service (`app/`) protected by a DevSecOps pipeline. The pipeline is the product.
 
-**Done:** service, code, dependency, container, manifest and cluster gates.
-**Next:** findings in the Security tab, nightly scan and cluster report.
+**Done:** service, code, dependency, container, manifest and cluster gates, Security
+tab reports. **Next:** signed release image.
 
 ## Commands
 
 - `make verify` runs every local check. Run it before every push.
 - `make test-gates` proves that every gate blocks a bad input.
 - `make cluster-up`, `make test-cluster` and `make cluster-down` manage the kind cluster.
+- `make cluster-report` shows audit results. `make test-audit` tests them.
 - `make run PORT=8081` starts the service. `make help` lists all targets.
 
 ## Working agreement
