@@ -7,7 +7,7 @@ cd "$target"
 bad=0
 report() { echo "not pinned to a digest: $1"; bad=1; }
 
-for file in app/Dockerfile tools.env cluster/versions.env cluster/gatekeeper-values.yaml; do [ -f "$file" ] || die "missing $target/$file"; done
+for file in app/Dockerfile tools.env cluster/versions.env cluster/gatekeeper-values.yaml k8s/deployment.yaml; do [ -f "$file" ] || die "missing $target/$file"; done
 
 # A FROM line may name an earlier stage instead of an image.
 stages=$(awk 'toupper($1)=="FROM" && toupper($(NF-1))=="AS" {print $NF}' app/Dockerfile)
@@ -25,6 +25,10 @@ node=$(sed -n 's/^KIND_NODE=//p' cluster/versions.env)
 while read -r tag; do
   [[ $tag =~ @sha256:[0-9a-f]{64}$ ]] || report "cluster/gatekeeper-values.yaml: $tag"
 done < <(sed -nE 's/^ *(release|tag): *//p' cluster/gatekeeper-values.yaml)
+
+while read -r image; do
+  [[ $image =~ @sha256:[0-9a-f]{64}$ ]] || report "k8s: $image"
+done < <(grep -rhE '^ *(- )?image:' k8s | awk '{print $NF}')
 
 [ "$bad" -eq 0 ] || exit 1
 echo "every image is pinned to a digest"

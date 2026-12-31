@@ -1,0 +1,7 @@
+# The chart already pins the webhook image to a digest.
+webhook:
+  # Refuse images when the check itself cannot run.
+  failurePolicy: Fail
+  configData:
+    # Refuse an image that no policy covers.
+    no-match-policy: deny

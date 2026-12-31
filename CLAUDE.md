@@ -3,13 +3,18 @@
 A demo service (`app/`) protected by a DevSecOps pipeline. The pipeline is the product.
 
 **Done:** service, code, dependency, container, manifest and cluster gates, Security
-tab reports. **Next:** signed release image.
+tab reports. **Also done:** signed
+release image, signature check in the cluster, nightly scan. **Next:** exceptions
+process, runbook, compliance table and final README.
 
 ## Commands
 
 - `make verify` runs every local check. Run it before every push.
 - `make test-gates` proves that every gate blocks a bad input.
 - `make cluster-up`, `make test-cluster` and `make cluster-down` manage the kind cluster.
+- `make test-signatures` proves that only our release workflow's images may run.
+- After a release, copy the new digest from its summary into `k8s/deployment.yaml` and
+  the samples in `tests/`.
 - `make cluster-report` shows audit results. `make test-audit` tests them.
 - `make run PORT=8081` starts the service. `make help` lists all targets.
 
