@@ -106,6 +106,20 @@ jobs:
           persist-credentials: false
       - run: make scan-manifests
 
+  cluster:
+    name: Cluster admission
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read # check out the code
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: make cluster-up
+      - run: make test-cluster
+      - run: make cluster-down
+
   gate-tests:
     name: Gate tests
     runs-on: ubuntu-24.04

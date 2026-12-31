@@ -7,7 +7,7 @@ cd "$target"
 bad=0
 report() { echo "not pinned to a digest: $1"; bad=1; }
 
-for file in app/Dockerfile tools.env; do [ -f "$file" ] || die "missing $target/$file"; done
+for file in app/Dockerfile tools.env cluster/versions.env cluster/gatekeeper-values.yaml; do [ -f "$file" ] || die "missing $target/$file"; done
 
 # A FROM line may name an earlier stage instead of an image.
 stages=$(awk 'toupper($1)=="FROM" && toupper($(NF-1))=="AS" {print $NF}' app/Dockerfile)
@@ -19,6 +19,12 @@ while IFS='=' read -r key image; do
   [[ -z $key || $key == \#* ]] && continue
   [[ $image =~ @sha256:[0-9a-f]{64}$ ]] || report "tools.env: $key"
 done <tools.env
+
+node=$(sed -n 's/^KIND_NODE=//p' cluster/versions.env)
+[[ $node =~ @sha256:[0-9a-f]{64}$ ]] || report "cluster/versions.env: KIND_NODE"
+while read -r tag; do
+  [[ $tag =~ @sha256:[0-9a-f]{64}$ ]] || report "cluster/gatekeeper-values.yaml: $tag"
+done < <(sed -nE 's/^ *(release|tag): *//p' cluster/gatekeeper-values.yaml)
 
 [ "$bad" -eq 0 ] || exit 1
 echo "every image is pinned to a digest"

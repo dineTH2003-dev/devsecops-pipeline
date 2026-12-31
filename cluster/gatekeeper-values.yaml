@@ -1,0 +1,25 @@
+# Differences from the chart's defaults.
+# One replica is enough for a one-node demo. Use three in production.
+replicas: 1
+# Seconds between audits of existing workloads. The default is 60.
+auditInterval: 15
+# Refuse changes when Gatekeeper is down. The chart's default lets them through.
+validatingWebhookFailurePolicy: Fail
+# With "Fail", the cluster's own components must stay able to start.
+validatingWebhookExemptNamespacesLabels:
+  kubernetes.io/metadata.name: ["kube-system", "gatekeeper-system", "local-path-storage"]
+# No policy changes objects.
+disableMutation: true
+image:
+  release: v3.24.0@sha256:84facd953c4c6a26a479a0dcb834203503894d6f095ddb7ba333f9b9ba7584e8
+preInstall:
+  crdRepository:
+    image:
+      repository: openpolicyagent/gatekeeper-crds
+      tag: v3.24.0@sha256:b8b9d7af92a40a445dd5ed5c69b23871e2135ebb3b3e9e9877024b56dc0e924e
+postInstall:
+  # cluster/gatekeeper-namespace.yaml sets the labels, and Helm waits for readiness.
+  labelNamespace:
+    enabled: false
+  probeWebhook:
+    enabled: false
