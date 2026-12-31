@@ -1,6 +1,6 @@
 # GitHub settings checklist
 
-The owner applies these. "Now" is the state read from the GitHub API on 31 December 2026.
+"Now" is the state read from the GitHub API on 1 January 2027, after the settings were applied.
 
 ## Repository protection
 
@@ -8,18 +8,18 @@ The owner applies these. "Now" is the state read from the GitHub API on 31 Decem
 |---------|------------------------------|-----|--------|
 | Secret scanning | Advanced Security | on | on |
 | Push protection | Advanced Security | on | on |
-| Dependabot alerts | Advanced Security | **off** | on |
-| Dependabot security updates | Advanced Security | **off** | on |
-| Private vulnerability reporting | Advanced Security | **off** | on (`SECURITY.md` relies on it) |
-| Require actions to be pinned to a full-length commit SHA | Actions > General | **off** | on |
+| Dependabot alerts | Advanced Security | on | on |
+| Dependabot security updates | Advanced Security | on | on |
+| Private vulnerability reporting | Advanced Security | on | on (`SECURITY.md` relies on it) |
+| Require actions to be pinned to a full-length commit SHA | Actions > General | on | on |
 | Default workflow permissions | Actions > General | read | read |
 | Actions may create or approve pull requests | Actions > General | off | off |
-| Approval for fork pull request workflows | Actions > General | first-time contributors | all external contributors |
+| Approval for fork pull request workflows | Actions > General | all external contributors | all external contributors |
 
-- [ ] Dependabot alerts and security updates on
-- [ ] Private vulnerability reporting on
-- [ ] SHA-pinned actions required
-- [ ] Fork workflow approval required for all external contributors
+- [x] Dependabot alerts and security updates on
+- [x] Private vulnerability reporting on
+- [x] SHA-pinned actions required
+- [x] Fork workflow approval required for all external contributors
 - [ ] Passkey or hardware key on the owner account
 
 ## Protect main
@@ -29,11 +29,13 @@ force pushes and deletion. It has no bypass, not even for the owner. It asks for
 approving review, because GitHub does not let a sole maintainer approve their own
 pull request. Raise `required_approving_review_count` when a second person joins.
 
+Command used to create it:
+
 ```sh
 gh api --method POST repos/dineTH2003-dev/devsecops-pipeline/rulesets --input .github/rulesets/main.json
 ```
 
-- [ ] Ruleset applied
+- [x] Ruleset applied
 
 ## Already done
 
