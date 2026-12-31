@@ -7,5 +7,4 @@ target=$(existing "${1:-$ROOT}")
 # --strict makes rule and configuration errors fail the scan.
 scanner --volume "$target:/src:ro" --volume "$ROOT/.semgrep:/rules:ro" --workdir /src \
   "$SEMGREP" semgrep scan --error --strict --metrics=off --disable-version-check \
-  --config p/security-audit --config p/owasp-top-ten --config /rules \
-  --exclude /tests/gates/semgrep/bad --exclude /tests/gates/workflows/bad .
+  --config p/security-audit --config p/owasp-top-ten --config /rules .
