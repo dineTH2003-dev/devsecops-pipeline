@@ -2,12 +2,13 @@
 
 A demo service (`app/`) protected by a DevSecOps pipeline. The pipeline is the product.
 
-**Done:** service and foundation. **Next:** code and dependency checks in
-`.github/workflows/security.yml`.
+**Done:** service, code and dependency gates, container image gates. **Next:**
+Kubernetes manifests and policies.
 
 ## Commands
 
 - `make verify` runs every local check. Run it before every push.
+- `make test-gates` proves that every gate blocks a bad input.
 - `make run PORT=8081` starts the service. `make help` lists all targets.
 
 ## Working agreement
