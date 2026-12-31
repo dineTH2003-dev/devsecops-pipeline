@@ -18,4 +18,12 @@ for name in $(k get constrainttemplates -o name); do
   until_ok 60 "$name type" k wait --for=condition=established --timeout=1s "crd/${name##*/}.constraints.gatekeeper.sh"
 done
 until_ok 30 "constraints to apply" k apply -k "$constraints"
+
+# Applying a constraint returns before Gatekeeper has loaded it.
+enforced() {
+  k get constraints -o json | jq -e '(.items | length > 0) and all(.items[];
+    .metadata.generation as $g | (.status.byPod // []) |
+    length > 0 and all(.[]; .enforced and .observedGeneration == $g))'
+}
+until_ok 60 "Gatekeeper to load the policies" enforced
 k get constraints

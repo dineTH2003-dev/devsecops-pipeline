@@ -7,8 +7,9 @@ source "$ROOT/scripts/cluster-lib.sh"
 accepts "the service is running" k -n demo rollout status deployment/shipping-quote --timeout=60s
 accepts "the service answers" k get --raw /api/v1/namespaces/demo/services/shipping-quote:http/proxy/healthz
 
+# Two policies refuse "privileged", because Kubernetes ties it to escalation.
 while read -r sample policy; do
-  blocks "Deployment: $sample" 1 "admission webhook .*denied the request.*\[$policy\]" \
+  blocks "Deployment: $sample" 1 "\[$policy\] \[Implied by expand-workloads\]" \
     k apply -f "$GATES/manifests/bad/$sample.yaml"
 done <<'LIST'
 runs-as-root no-root-containers
