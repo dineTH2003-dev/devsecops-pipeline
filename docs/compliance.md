@@ -29,7 +29,7 @@ is a self-assessment of a demo project, not a certification. "Partly" and "No" a
 | PO.3 Supporting toolchains | Yes | Pinned tools that run the same locally and in CI |
 | PO.4 Criteria for security checks | Yes | Each gate has a pass or fail rule and a test |
 | PO.5 Secure development environments | Partly | Least privilege in CI. Developer machines are not covered |
-| PS.1 Protect code from tampering | Partly | Complete once the ruleset on `main` is applied |
+| PS.1 Protect code from tampering | Yes | Ruleset on `main` without bypass. The owner can still change it |
 | PS.2 Verify release integrity | Yes | Signed attestations, checked at admission |
 | PS.3 Archive and protect releases | Partly | Digest, SBOM and provenance are kept. No retention policy |
 | PW.1 Design to meet requirements | Partly | Threat model |

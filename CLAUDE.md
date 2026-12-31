@@ -3,8 +3,9 @@
 A demo service (`app/`) protected by a DevSecOps pipeline. The pipeline is the product.
 
 **Status:** complete for the local version: pull request, release and cluster gates,
-nightly scan, exceptions, runbook. **Open:** the owner applies the settings in
-`docs/github-settings.md`. **Later:** an AWS version (ECR and EKS).
+nightly scan, exceptions, runbook. The GitHub settings in `docs/github-settings.md`
+are applied: `main` accepts only pull requests with all nine checks green.
+**Later:** an AWS version (ECR and EKS).
 
 ## Commands
 

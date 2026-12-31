@@ -129,8 +129,8 @@ gh attestation verify oci://ghcr.io/dineth2003-dev/shipping-quote@sha256:DIGEST 
 
 ## Known limits
 
-- **`main` is protected only after the owner applies `.github/rulesets/main.json`.** Until
-  then the checks run, but a merge does not have to wait for them.
+- `main` accepts only pull requests with all nine checks green (`.github/rulesets/main.json`).
+  Nobody can bypass this, but the owner can still change or remove the ruleset.
 - Scanners find known problems. They do not replace review, and there is one maintainer.
 - Semgrep's public rules and Trivy's database are downloaded at run time, so a check can
   start to fail without a change here.
