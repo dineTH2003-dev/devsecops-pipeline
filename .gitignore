@@ -6,3 +6,11 @@ coverage/
 .env.*
 # Project-only kubeconfig and other local state
 .local/
+# Terraform: state, plans and personal values. Only *.example files are committed.
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+*_override.tf

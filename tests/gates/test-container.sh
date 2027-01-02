@@ -10,6 +10,10 @@ cp "$GATES/container/bad.Dockerfile" "$WORK/unpinned/app/Dockerfile"
 cp "$ROOT/tools.env" "$WORK/unpinned/"
 cp -r "$ROOT/cluster" "$ROOT/k8s" "$WORK/unpinned/"
 blocks "image without a digest" 1 "app/Dockerfile: node:latest" "$SCRIPTS/check-pins.sh" "$WORK/unpinned"
+mkdir -p "$WORK/workflow/.github/workflows"
+cp -r "$ROOT/app" "$ROOT/tools.env" "$ROOT/cluster" "$ROOT/k8s" "$WORK/workflow/"
+printf 'env:\n  TOOL_IMAGE: example.com/tool:latest\n' >"$WORK/workflow/.github/workflows/a.yml"
+blocks "workflow that runs an image without a digest" 1 "workflows: example.com/tool:latest" "$SCRIPTS/check-pins.sh" "$WORK/workflow"
 
 tag=shipping-quote-gate-test
 trap 'rm -rf "$WORK"; docker image rm --force "$tag:good" "$tag:outdated" >/dev/null 2>&1 || true' EXIT

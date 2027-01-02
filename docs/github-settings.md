@@ -24,7 +24,7 @@
 
 ## Protect main
 
-`.github/rulesets/main.json` requires a pull request and all nine checks, and blocks
+`.github/rulesets/main.json` requires a pull request and all ten checks, and blocks
 force pushes and deletion. It has no bypass, not even for the owner. It asks for no
 approving review, because GitHub does not let a sole maintainer approve their own
 pull request. Raise `required_approving_review_count` when a second person joins.
@@ -36,6 +36,14 @@ gh api --method POST repos/dineTH2003-dev/devsecops-pipeline/rulesets --input .g
 ```
 
 - [x] Ruleset applied
+
+## Environment for AWS
+
+`aws-ecr` lets the release workflow publish to ECR. AWS trusts only this environment.
+
+- [x] Deployment branches: `main` only
+- [x] Secret `AWS_ACCOUNT_ID`. It is not a credential, but a secret is hidden in public logs
+- [x] Variable `AWS_REGION`
 
 ## Already done
 

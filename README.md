@@ -20,6 +20,7 @@ flowchart LR
     w[Workflows<br/>zizmor]
     i[Image<br/>hadolint, Trivy]
     m[Manifests<br/>kubeconform, Trivy, gator]
+    t[Terraform<br/>validate, Trivy]
   end
 
   pr -->|merge to main| rel
@@ -30,6 +31,7 @@ flowchart LR
   end
 
   rel -->|digest| ghcr[(GHCR)]
+  ghcr -->|same digest| ecr[(Amazon ECR)]
   ghcr --> k8s
 
   subgraph k8s[Gate 3: kind cluster]
@@ -99,6 +101,7 @@ make cluster-down
 | Workflow files | Unpinned actions, script injection, dangerous triggers | `tests/gates/test-workflows.sh` |
 | Container image | High and critical vulnerabilities with a fix, old base systems, unpinned images | `tests/gates/test-container.sh` |
 | Manifests | Root, privilege, escalation, other registries, `latest`, missing limits | `tests/gates/test-manifests.sh` |
+| Terraform | Insecure or invalid AWS configuration | `tests/gates/test-terraform.sh` |
 | Accepted risks | Entries that expired or lack a reason or owner | `tests/gates/test-exceptions.sh` |
 | Cluster | The same manifests, plus images we did not sign | `tests/cluster/` |
 
@@ -119,6 +122,24 @@ gh attestation verify oci://ghcr.io/dineth2003-dev/shipping-quote@sha256:DIGEST 
   --repo dineTH2003-dev/devsecops-pipeline
 ```
 
+## AWS
+
+`infra/foundation` creates an encrypted state bucket, an ECR repository with immutable tags,
+a $25 budget alert and a role that only the `aws-ecr` environment of this repository can
+assume. The release workflow copies each image and its attestations to ECR with no stored
+AWS key. It costs cents per month. EKS is not built yet.
+
+You need the AWS CLI, and `infra/foundation/terraform.tfvars` made from the example file:
+
+```sh
+aws login --profile devsecops
+make aws-foundation-plan    # shows the changes and saves the plan
+make aws-foundation-apply   # applies exactly that plan
+```
+
+The first apply creates the state bucket with a local state file, then moves the state into
+the bucket. The bucket is protected from deletion.
+
 ## Moving to another registry or cluster
 
 - **Registry:** `REGISTRY` and `IMAGE` in `release.yml`, the image in
@@ -129,7 +150,7 @@ gh attestation verify oci://ghcr.io/dineth2003-dev/shipping-quote@sha256:DIGEST 
 
 ## Known limits
 
-- `main` accepts only pull requests with all nine checks green (`.github/rulesets/main.json`).
+- `main` accepts only pull requests with all ten checks green (`.github/rulesets/main.json`).
   Nobody can bypass this, but the owner can still change or remove the ruleset.
 - Scanners find known problems. They do not replace review, and there is one maintainer.
 - Semgrep's public rules and Trivy's database are downloaded at run time, so a check can

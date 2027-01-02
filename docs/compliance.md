@@ -15,6 +15,7 @@ is a self-assessment of a demo project, not a certification. "Partly" and "No" a
 | Restricted manifests, policies in CI | `test-manifests.sh` | PW.8, PW.9 | A02 |
 | Admission control and audit | `test-admission.sh`, `test-audit.sh` | PW.9, PO.5 | A02 |
 | SBOM and signed build attestation | `release.yml` | PS.2, PS.3 | A03, A08 |
+| Terraform checks, AWS access without stored keys | `test-terraform.sh`, `release.yml` | PO.5, PS.1 | A01, A02 |
 | Signature check in the cluster | `test-signatures.sh` | PS.2 | A08 |
 | Security tab and nightly scan | `security.yml`, `scheduled.yml` | RV.1 | A09 |
 | Accepted risks that expire | `test-exceptions.sh` | RV.2 | A03 |

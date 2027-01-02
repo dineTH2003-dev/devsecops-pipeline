@@ -2,7 +2,7 @@
 
 Fix the problem first. Use an exception only when a high or critical image
 vulnerability has a fix that we cannot apply yet, or when it cannot affect us.
-No other gate can be bypassed this way.
+Terraform findings have their own form, described below. No other gate can be bypassed.
 
 Add an entry to `accepted-risks.json` in a pull request:
 
@@ -25,3 +25,17 @@ Add an entry to `accepted-risks.json` in a pull request:
 `make check-exceptions` rejects an entry that is incomplete, expired or valid for too
 long. An expired entry fails pull requests and the nightly scan, so it cannot be
 forgotten. To renew one, open a new pull request with a current reason.
+
+## Terraform
+
+Put the exception directly above the one resource that it covers, with the reason and the
+owner in the comment before it:
+
+```hcl
+# Accepted risk: why this is safe for now. Owner: dineTH2003-dev.
+#trivy:ignore:AWS-0132:exp:2027-04-01
+resource "..." "..." {
+```
+
+It covers only that resource and that check. `make scan-terraform` rejects an entry without
+an expiry date, expired, or valid for more than 90 days.

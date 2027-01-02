@@ -1,17 +1,15 @@
 # Threat model
 
 **Scope:** the path from a proposed change to a workload running in the local
-kind cluster. Cloud infrastructure is out of scope until the AWS version.
-
-**Status:** this describes the target design. The README lists the controls that
-exist today.
+kind cluster, and the copy of each release in Amazon ECR. EKS is not covered yet.
 
 ## What we protect
 
 1. Integrity of `main` and of the images built from it.
 2. Credentials: the workflow `GITHUB_TOKEN`, the OIDC signing identity and any
    developer secret.
-3. The cluster, and the workloads already running in it.
+3. The AWS account: its role for publishing, and the Terraform state.
+4. The cluster, and the workloads already running in it.
 
 ## Trust boundaries
 
@@ -35,7 +33,11 @@ contributor --PR--> GitHub Actions --merge--> release job --digest--> GHCR --> c
 | 8 | An image not built by our pipeline is deployed | Registry allow-list; attestation checked at admission |
 | 9 | A bad workload predates a policy | Gatekeeper audit |
 | 10 | A check is skipped, or a scanner crash passes | Required checks; fail on error; a test for every gate |
-| 11 | The demo service is abused | Allow-list input validation, request timeouts, no runtime dependencies |
+| 11 | Another repository, branch or fork uses our AWS role | Trust policy with one exact subject, including numeric repository IDs; environment limited to `main` |
+| 12 | The publish role is misused | It can only add images to one repository; tags are immutable; sessions end after 15 minutes |
+| 13 | Terraform state leaks or is lost | Private, encrypted, versioned bucket; no secrets in the state |
+| 14 | The AWS bill grows unnoticed | Budget alerts at 50%, 80% and 100%. They warn and do not stop spending |
+| 15 | The demo service is abused | Allow-list input validation, request timeouts, no runtime dependencies |
 
 ## Accepted risks
 
@@ -47,4 +49,6 @@ contributor --PR--> GitHub Actions --merge--> release job --digest--> GHCR --> c
 - **The service has no authentication or rate limit.** It holds no data and is not
   exposed to the internet.
 
-Review this page when a change adds a trust boundary, and before the AWS version.
+- **The owner's AWS sign-in has full access.** It is short-lived, and no access key exists.
+
+Review this page when a change adds a trust boundary, and before the EKS version.

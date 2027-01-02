@@ -9,3 +9,4 @@ dist/
 /tests/gates/container/bad.Dockerfile
 /tests/gates/manifests/bad/
 /tests/cluster/no-seccomp-pod.yaml
+/tests/gates/terraform/bad/

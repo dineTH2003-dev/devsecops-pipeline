@@ -21,7 +21,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  # Change these two to publish somewhere else, such as ECR.
+  # Change these two to publish somewhere else.
   REGISTRY: ghcr.io
   IMAGE: ghcr.io/dineth2003-dev/shipping-quote
 
@@ -63,6 +63,8 @@ jobs:
       packages: write # push the image and its attestations
       id-token: write # prove this workflow's identity to Sigstore
       attestations: write # store the attestations on GitHub
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -107,3 +109,44 @@ jobs:
         run: |
           gh attestation verify "oci://$IMAGE@$DIGEST" --repo "$GITHUB_REPOSITORY" \
             --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" --source-ref refs/heads/main
+
+  # Copies the published image and its attestations, byte for byte. Nothing is rebuilt or
+  # signed again, so the AWS account ID never reaches Sigstore's public log.
+  publish-ecr:
+    name: Copy to ECR
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: aws-ecr # AWS trusts only this environment, and it accepts only main
+    permissions:
+      id-token: write # prove this job's identity to AWS, which needs no stored key
+    env:
+      ORAS_IMAGE: ghcr.io/oras-project/oras:v1.5.0@sha256:c5ae490bc6a3a095a6400107134433414bce6bf7f95610eaff1b82d8c935d4d4
+      SOURCE: ghcr.io/dineth2003-dev/shipping-quote
+      ECR_HOST: ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.${{ vars.AWS_REGION }}.amazonaws.com
+      DIGEST: ${{ needs.publish.outputs.digest }}
+    steps:
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/devsecops-pipeline-ecr-publisher
+          aws-region: ${{ vars.AWS_REGION }}
+          allowed-account-ids: ${{ secrets.AWS_ACCOUNT_ID }}
+          mask-aws-account-id: true
+          role-duration-seconds: 900
+      - name: Copy the image and its attestations
+        run: |
+          # The registry sign-in stays in the container's memory and ends with it.
+          aws ecr get-login-password | docker run --interactive --rm --tmpfs /auth --entrypoint sh \
+            --env ECR_HOST --env SOURCE --env DIGEST --env GITHUB_SHA "$ORAS_IMAGE" -euc '
+              target=$ECR_HOST/shipping-quote
+              oras login --registry-config /auth/config --username AWS --password-stdin "$ECR_HOST"
+              oras cp --include-referrers --no-tty --to-registry-config /auth/config "$SOURCE@$DIGEST" "$target:sha-$GITHUB_SHA"
+              oras resolve --registry-config /auth/config "$target:sha-$GITHUB_SHA" >/auth/digest
+              [ "$(cat /auth/digest)" = "$DIGEST" ] || { echo "the digest in ECR differs from GHCR"; exit 1; }
+              list() { oras discover --format "go-template={{range .referrers}}{{println .digest}}{{end}}" "$@" | grep . | sort; }
+              list "$SOURCE@$DIGEST" >/auth/source
+              list --registry-config /auth/config "$target@$DIGEST" >/auth/copy
+              [ "$(wc -l </auth/source)" -ge 2 ] || { echo "expected two attestations in GHCR"; exit 1; }
+              cmp /auth/source /auth/copy || { echo "the attestations in ECR differ from GHCR"; exit 1; }
+            '
+          echo "ECR holds the same digest and the same attestations" >>"$GITHUB_STEP_SUMMARY"
