@@ -4,7 +4,7 @@ A demo service (`app/`) protected by a DevSecOps pipeline. The pipeline is the p
 
 **Status:** complete for the local version: pull request, release and cluster gates,
 nightly scan, exceptions, runbook. The GitHub settings in `docs/github-settings.md`
-are applied: `main` accepts only pull requests with all nine checks green.
+are applied: `main` accepts only pull requests with all ten checks green.
 **In progress:** the AWS foundation in `infra/foundation` (state bucket, ECR, publish role,
 budget). Next, each only after the owner says so: EKS, then AWS detection services.
 

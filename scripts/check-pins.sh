@@ -30,5 +30,10 @@ while read -r image; do
   [[ $image =~ @sha256:[0-9a-f]{64}$ ]] || report "k8s: $image"
 done < <(grep -rhE '^ *(- )?image:' k8s | awk '{print $NF}')
 
+# Images that a workflow runs are named in variables ending in _IMAGE.
+while read -r image; do
+  [[ $image =~ @sha256:[0-9a-f]{64}$ ]] || report ".github/workflows: $image"
+done < <(grep -rhE '^ *[A-Z]+_IMAGE:' .github/workflows 2>/dev/null | awk '{print $2}')
+
 [ "$bad" -eq 0 ] || exit 1
 echo "every image is pinned to a digest"
