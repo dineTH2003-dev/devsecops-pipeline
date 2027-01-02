@@ -32,7 +32,9 @@ updates:
       default-days: 7
 
   - package-ecosystem: terraform
-    directory: /infra/foundation
+    directories:
+      - /infra/foundation
+      - /infra/cluster
     schedule:
       interval: weekly
     cooldown:

@@ -29,3 +29,10 @@ sed "s/:exp:.*/:exp:$(date -u -d '+1 year' +%F)/" "$state" >"$WORK/long/state.tf
 blocks "accepted risk valid for a year" 1 "more than 90 days" "$scan" "$WORK/long" exceptions
 sed 's/:exp:.*//' "$state" >"$WORK/vague/state.tf"
 blocks "accepted risk without an expiry date" 1 "must look like" "$scan" "$WORK/vague" exceptions
+
+# The same for the demo cluster: another cluster with a public endpoint is still blocked.
+mkdir "$WORK/cluster" "$WORK/undated"
+sed -n '/^resource "aws_eks_cluster"/,/^}/p' "$ROOT/infra/cluster/cluster.tf" | sed 's/"this" {/"other" {/' >"$WORK/cluster/main.tf"
+blocks "another cluster with a public endpoint" 1 "AWS-0040" "$scan" "$WORK/cluster" config
+sed '/^#trivy:ignore/d' "$ROOT/infra/cluster/cluster.tf" >"$WORK/undated/main.tf"
+blocks "Semgrep exception without an expiry date" 1 "must follow a dated" "$scan" "$WORK/undated" exceptions

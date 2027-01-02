@@ -13,7 +13,7 @@ NODE_MAJOR := $(shell cat .nvmrc)
 SCANS := scan-secrets scan-code scan-dependencies scan-workflows scan-dockerfile scan-image check-pins check-exceptions scan-manifests scan-terraform test-image
 GATE_TESTS := $(patsubst tests/gates/%.sh,%,$(wildcard tests/gates/test-*.sh))
 
-.PHONY: help verify run check-node typecheck test build smoke image clean test-gates cluster-tools cluster-up cluster-down cluster-audit cluster-report test-cluster test-audit test-signatures scan-deployed-image aws-foundation-plan aws-foundation-apply $(SCANS) $(GATE_TESTS)
+.PHONY: help verify run check-node typecheck test build smoke image clean test-gates cluster-tools cluster-up cluster-down cluster-audit cluster-report test-cluster test-audit test-signatures scan-deployed-image aws-foundation-plan aws-foundation-apply aws-plan aws-up aws-deploy aws-test aws-status aws-down $(SCANS) $(GATE_TESTS)
 
 help: ## Show this help
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
@@ -127,6 +127,32 @@ aws-foundation-plan: ## Show what would change in the AWS foundation
 
 aws-foundation-apply: ## Apply the saved AWS foundation plan
 	scripts/foundation.sh apply
+
+aws-plan: ## Show what the EKS cluster would create, and its cost
+	scripts/eks.sh plan
+
+aws-up: ## Create the EKS cluster from the saved plan (costs money)
+	scripts/eks.sh up
+
+aws-deploy: export TARGET := eks
+aws-deploy: ## Enforce the policies on EKS and deploy the service from ECR
+	scripts/cluster-up.sh
+	scripts/enforce-signatures.sh
+	scripts/deploy.sh
+	scripts/apply-policies.sh deny
+
+aws-test: export TARGET := eks
+aws-test: ## Run the cluster gate tests on EKS
+	tests/cluster/test-admission.sh
+	tests/cluster/test-audit.sh
+	tests/cluster/test-signatures.sh
+	tests/cluster/test-eks.sh
+
+aws-status: ## List what costs money in AWS now
+	scripts/eks.sh status
+
+aws-down: ## Destroy the EKS cluster and list anything left behind
+	scripts/eks.sh down
 
 clean: ## Remove installed packages and build output
 	rm -rf app/node_modules app/dist

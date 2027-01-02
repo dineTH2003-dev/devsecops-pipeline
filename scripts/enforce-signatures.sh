@@ -7,6 +7,6 @@ fetch "https://github.com/sigstore/helm-charts/releases/download/policy-controll
   "$POLICY_CONTROLLER_CHART_SHA256" "$chart"
 # --no-hooks: the chart's only hook is an uninstall job with an unpinned image.
 h upgrade --install policy-controller "$chart" --namespace cosign-system --create-namespace \
-  --values "$ROOT/cluster/policy-controller-values.yaml" --no-hooks --wait --timeout 5m
-until_ok 60 "the image policy to be accepted" k apply -f "$ROOT/cluster/image-policy.yaml"
-k apply -f "$ROOT/k8s/namespace.yaml"
+  --values "$MANIFESTS/cluster/policy-controller-values.yaml" --no-hooks --wait --timeout 5m
+until_ok 60 "the image policy to be accepted" k apply -f "$MANIFESTS/cluster/image-policy.yaml"
+k apply -f "$MANIFESTS/k8s/namespace.yaml"

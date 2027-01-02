@@ -3,6 +3,7 @@
 # "trivy k8s" is still experimental. Access rules are left out: the findings are
 # almost all about roles built into Kubernetes.
 source "$(dirname "$0")/cluster-lib.sh"
+[ "$TARGET" = kind ] || die "this command is only for the kind cluster"
 echo "== Gatekeeper audit: running workloads that break a policy"
 code=0
 "$ROOT/scripts/check-audit.sh" || code=$?

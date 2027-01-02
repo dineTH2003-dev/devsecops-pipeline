@@ -39,3 +39,5 @@ resource "..." "..." {
 
 It covers only that resource and that check. `make scan-terraform` rejects an entry without
 an expiry date, expired, or valid for more than 90 days.
+If Semgrep reports the same thing, add `# nosemgrep: rule-name` at the end of the resource line, below the dated one.
+Semgrep entries cannot expire by themselves, so the check refuses one without a dated line.
