@@ -1,0 +1,32 @@
+name: aws-refusal-test
+on:
+  push:
+    branches: [aws-refusal-test]
+permissions: {}
+jobs:
+  no-environment:
+    name: AWS must refuse this branch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      id-token: write # ask AWS for the publish role, which must be refused
+    steps:
+      - name: Ask for the role
+        env:
+          ACCOUNT: ${{ secrets.AWS_ACCOUNT_ID }}
+        run: |
+          token=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq -r .value)
+          echo "::add-mask::$token"
+          echo "subject: $(cut -d. -f2 <<<"$token" | tr '_-' '/+' | base64 -d 2>/dev/null | jq -r .sub)"
+          [ -n "$ACCOUNT" ] || { echo "the account ID is missing, so this test proves nothing"; exit 1; }
+          if out=$(aws sts assume-role-with-web-identity --region ap-south-1 --role-session-name refusal --web-identity-token "$token" \
+            --role-arn "arn:aws:iam::$ACCOUNT:role/devsecops-pipeline-ecr-publisher" --query Expiration 2>&1); then echo "AWS ACCEPTED THIS BRANCH"; exit 1; fi
+          echo "$out"
+          grep -q "Not authorized to perform sts:AssumeRoleWithWebIdentity" <<<"$out"
+  with-environment:
+    name: GitHub must refuse the environment
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: aws-ecr
+    steps:
+      - run: echo "THIS JOB MUST NEVER START"
