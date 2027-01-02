@@ -44,6 +44,12 @@ exceptions() {
     if [[ $expires < $today ]]; then echo "$place: expired"; bad=1; fi
     if [[ $expires > $latest ]]; then echo "$place: expires more than 90 days from now"; bad=1; fi
   done < <(grep -rnE --include='*.tf' --exclude-dir=.terraform '(trivy|tfsec):ignore' "$target" || true)
+  # Semgrep entries cannot expire, so each must follow a dated one and ends with it.
+  local file
+  while IFS= read -r file; do
+    awk -v file="$file" '/nosem/ && previous !~ /^#trivy:ignore:AWS-[0-9]+:exp:/ {print file ":" NR ": nosemgrep must follow a dated trivy:ignore line"; bad=1}
+      {previous=$0} END {exit bad}' "$file" || bad=1
+  done < <(grep -rlE --include='*.tf' --exclude-dir=.terraform 'nosem' "$target" || true)
   [ "$bad" -eq 0 ] || return 1
   echo "$count accepted risk(s), all valid"
 }

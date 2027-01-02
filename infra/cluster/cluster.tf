@@ -31,8 +31,14 @@ resource "aws_cloudwatch_log_group" "cluster" {
   retention_in_days = 3
 }
 
-# EKS encrypts all Kubernetes API data with its own key from version 1.28 on.
-resource "aws_eks_cluster" "this" {
+# Accepted risks for this temporary demo cluster. Owner: dineTH2003-dev.
+# AWS-0039: EKS already encrypts all Kubernetes API data with an AWS key. A customer managed
+# key costs money and cannot be deleted at once.
+# AWS-0040: the public endpoint accepts one address, the operator's, and still needs an AWS
+# sign-in. Nodes use the private endpoint.
+#trivy:ignore:AWS-0039:exp:2027-04-01
+#trivy:ignore:AWS-0040:exp:2027-04-01
+resource "aws_eks_cluster" "this" { # nosemgrep: eks-public-endpoint-enabled
   name                          = var.name
   version                       = "1.37"
   role_arn                      = aws_iam_role.cluster.arn
