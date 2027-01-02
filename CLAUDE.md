@@ -5,7 +5,8 @@ A demo service (`app/`) protected by a DevSecOps pipeline. The pipeline is the p
 **Status:** complete for the local version: pull request, release and cluster gates,
 nightly scan, exceptions, runbook. The GitHub settings in `docs/github-settings.md`
 are applied: `main` accepts only pull requests with all nine checks green.
-**Later:** an AWS version (ECR and EKS).
+**In progress:** the AWS foundation in `infra/foundation` (state bucket, ECR, publish role,
+budget). Next, each only after the owner says so: EKS, then AWS detection services.
 
 ## Commands
 
@@ -16,13 +17,18 @@ are applied: `main` accepts only pull requests with all nine checks green.
 - After a release, copy the new digest from its summary into `k8s/deployment.yaml` and
   the samples in `tests/`.
 - `make cluster-report` shows audit results. `make test-audit` tests them.
+- `make aws-foundation-plan` and `make aws-foundation-apply` manage the AWS foundation. Apply
+  runs only the saved plan. Sign in first: `aws login --profile devsecops`.
 - `make run PORT=8081` starts the service. `make help` lists all targets.
 
 ## Working agreement
 
 - One branch and one pull request per feature, named after the feature. Commit messages
   are short and say what changed.
-- The owner allows committing, pushing and merging a pull request once its checks pass.
+- Committing, pushing and opening pull requests is allowed. Only the owner merges.
+- Commits and pull requests carry only the owner's name.
+- Do not run `make verify` and `make test-gates` at the same time: both refresh the same
+  Trivy database, and the scanner can crash.
 - Ask before changing GitHub settings or deleting anything on GitHub.
 - Never weaken, skip or make a check optional to get a pass.
 - Never commit a real credential or ask for one in chat.
@@ -38,10 +44,14 @@ are applied: `main` accepts only pull requests with all nine checks green.
 - A scanner crash must fail the check. Every gate has a test with a bad and a good input.
 - **Cluster safety:** the owner's kubeconfig contains real clusters. Use only
   `.local/kubeconfig`, which the Makefile exports. Never run bare `kubectl` or `helm`.
-- No AWS or other cloud resources in this version.
+- **AWS safety:** show the plan and its cost, and wait for the owner's yes before every
+  apply. Use only the `devsecops` profile; `default` may belong to another project.
+- No AWS access keys. Pull requests and CI checks get no AWS access.
+- Never commit state, plans, `.tfvars`, the account ID or an IP address.
 
 ## Decisions
 
 - Node.js 26 LTS; TypeScript 7; `node:test`; no runtime dependencies.
 - Image owner in lowercase: `ghcr.io/dineth2003-dev/`.
+- AWS region `ap-south-1`: the account's policy blocks the others.
 - Gatekeeper and gator stay on the same version (3.24.0).
