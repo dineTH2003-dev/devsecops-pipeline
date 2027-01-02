@@ -3,8 +3,8 @@
 # Refuses to switch to deny while the audit still finds violations.
 source "$(dirname "$0")/cluster-lib.sh"
 case ${1:-} in
-  dryrun) constraints=$ROOT/policies/rollout ;;
-  deny) constraints=$ROOT/policies/constraints ;;
+  dryrun) constraints=$MANIFESTS/policies/rollout ;;
+  deny) constraints=$MANIFESTS/policies/constraints ;;
   *) die "usage: apply-policies.sh dryrun|deny" ;;
 esac
 
@@ -12,7 +12,7 @@ esac
 
 # A constraint is rejected until its template has created the matching type.
 for file in "$ROOT"/policies/templates/*.yaml; do k apply -f "$file"; done
-k apply -f "$ROOT/policies/expansion.yaml"
+k apply -f "$MANIFESTS/policies/expansion.yaml"
 for name in $(k get constrainttemplates -o name); do
   until_ok 60 "$name to be ready" k wait --for=jsonpath='{.status.created}'=true --timeout=1s "$name"
   until_ok 60 "$name type" k wait --for=condition=established --timeout=1s "crd/${name##*/}.constraints.gatekeeper.sh"

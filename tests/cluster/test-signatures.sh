@@ -14,10 +14,10 @@ k create namespace "$ns" >/dev/null
 k label namespace "$ns" policy.sigstore.dev/include=true >/dev/null
 
 try() { # try <image>
-  sed -e "s/namespace: demo/namespace: $ns/" -e "s|image: .*|image: $1|" "$ROOT/tests/cluster/no-seccomp-pod.yaml" |
+  sed -e "s/namespace: demo/namespace: $ns/" -e "s|image: .*|image: $1|" "$MANIFESTS/tests/cluster/no-seccomp-pod.yaml" |
     k apply --dry-run=server -f -
 }
-ours=$(sed -nE 's/^ +image: *//p' "$ROOT/k8s/deployment.yaml")
+ours=$(sed -nE 's/^ +image: *//p' "$MANIFESTS/k8s/deployment.yaml")
 
 accepts "image from our release workflow" try "$ours"
 blocks "image without our attestation" 1 "failed policy: built-by-our-release-workflow" \
@@ -26,7 +26,7 @@ blocks "image without our attestation" 1 "failed policy: built-by-our-release-wo
 # The signature is genuine, but this policy expects another workflow. It must
 # fail, or anyone with a GitHub workflow could sign images for this cluster.
 sed -e 's/name: built-by-our-release-workflow/name: signed-by-another-workflow/' \
-  -e 's|workflows/release.yml@|workflows/other.yml@|' "$ROOT/cluster/image-policy.yaml" | k apply -f - >/dev/null
+  -e 's|workflows/release.yml@|workflows/other.yml@|' "$MANIFESTS/cluster/image-policy.yaml" | k apply -f - >/dev/null
 refused() { ! try "$ours"; }
 until_ok 30 "the second policy to load" refused
 blocks "genuine signature from another workflow" 1 "no matching CertificateIdentity found.*other.yml" try "$ours"

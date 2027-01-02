@@ -5,8 +5,9 @@ A demo service (`app/`) protected by a DevSecOps pipeline. The pipeline is the p
 **Status:** complete for the local version: pull request, release and cluster gates,
 nightly scan, exceptions, runbook. The GitHub settings in `docs/github-settings.md`
 are applied: `main` accepts only pull requests with all ten checks green.
-**In progress:** the AWS foundation in `infra/foundation` (state bucket, ECR, publish role,
-budget). Next, each only after the owner says so: EKS, then AWS detection services.
+The AWS foundation in `infra/foundation` is live, and each release reaches ECR.
+**In progress:** the temporary EKS cluster in `infra/cluster`. Next, only after the owner says
+so: AWS detection services, which need an AWS upgrade that cannot be undone.
 
 ## Commands
 
@@ -19,6 +20,8 @@ budget). Next, each only after the owner says so: EKS, then AWS detection servic
 - `make cluster-report` shows audit results. `make test-audit` tests them.
 - `make aws-foundation-plan` and `make aws-foundation-apply` manage the AWS foundation. Apply
   runs only the saved plan. Sign in first: `aws login --profile devsecops`.
+- `make aws-plan`, `aws-up`, `aws-deploy`, `aws-test`, `aws-status` and `aws-down` manage the
+  EKS cluster. It costs about $0.26 an hour until `aws-down`.
 - `make run PORT=8081` starts the service. `make help` lists all targets.
 
 ## Working agreement
@@ -27,6 +30,8 @@ budget). Next, each only after the owner says so: EKS, then AWS detection servic
   are short and say what changed.
 - Committing, pushing and opening pull requests is allowed. Only the owner merges.
 - Commits and pull requests carry only the owner's name.
+- The kind cluster can exhaust the owner's memory (16 GB) when other apps are open, and Linux
+  then kills Docker. Check `free -h` first, or let the pull request run it.
 - Do not run `make verify` and `make test-gates` at the same time: both refresh the same
   Trivy database, and the scanner can crash.
 - Ask before changing GitHub settings or deleting anything on GitHub.
